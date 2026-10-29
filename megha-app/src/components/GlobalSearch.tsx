@@ -1,0 +1,31 @@
+import { useEffect, useState } from 'react'
+import { sb } from '../supabase'
+export type Hit = { kind: 'customer' | 'generator'; id: string; label: string; sub: string }
+export default function GlobalSearch({ onPick }: { onPick: (h: Hit) => void }) {
+  const [q, setQ] = useState(''), [hits, setHits] = useState<Hit[]>([])
+  useEffect(() => {
+    const t = q.replace(/[,()%*]/g, '').trim()
+    if (t.length < 2) { setHits([]); return }
+    const h = setTimeout(async () => {
+      const dg = t.replace(/\D/g, '')
+      const cf = dg.length >= 4 ? `mobile_key.ilike.%${dg}%,name.ilike.%${t}%` : `name.ilike.%${t}%`
+      const [c, g] = await Promise.all([
+        sb.from('customers').select('id,name,mobile').is('merged_into', null).or(cf).limit(6),
+        sb.from('generators').select('mg_no,kva,status').ilike('mg_no', `%${t}%`).limit(4)])
+      setHits([
+        ...(c.data ?? []).map(x => ({ kind: 'customer' as const, id: x.id, label: x.name, sub: x.mobile })),
+        ...(g.data ?? []).map(x => ({ kind: 'generator' as const, id: x.mg_no, label: x.mg_no, sub: `${x.kva} kVA · ${x.status}` }))])
+    }, 250)
+    return () => clearTimeout(h)
+  }, [q])
+  return (
+    <div className="relative mb-4 max-w-xl">
+      <input className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Search mobile number, customer name or MG No." value={q} onChange={e => setQ(e.target.value)} />
+      {hits.length > 0 && (
+        <ul className="absolute z-20 mt-1 w-full bg-white rounded-lg border border-slate-200 shadow max-h-80 overflow-auto">
+          {hits.map(h => (
+            <li key={h.kind + h.id}><button className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50" onClick={() => { setQ(''); setHits([]); onPick(h) }}>
+              <span className="text-xs text-slate-400 mr-2">{h.kind === 'customer' ? 'Customer' : 'Generator'}</span><b>{h.label}</b> <span className="text-slate-500">{h.sub}</span></button></li>))}
+        </ul>)}
+    </div>)
+}

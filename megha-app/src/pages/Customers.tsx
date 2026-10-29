@@ -8,7 +8,7 @@ const digits = (s: string) => s.replace(/\D/g, '')
 const blank: Customer = { id: '', name: '', contact_person: '', mobile: '', alt_mobile: '', email: '', billing_address: '', site_address: '', gst: '', remarks: '' }
 type Row = Customer & { rental_items?: never }
 
-export default function Customers({ role, openId, onOpen }: { role: 'owner' | 'staff'; openId: string | null; onOpen: (id: string | null) => void }) {
+export default function Customers({ role, openId, onOpen, onOpenRental }: { role: 'owner' | 'staff'; openId: string | null; onOpen: (id: string | null) => void; onOpenRental: (id: string) => void }) {
   const [rows, setRows] = useState<Row[]>([]), [counts, setCounts] = useState<Record<string, [number, number]>>({}), [q, setQ] = useState(''), [err, setErr] = useState('')
   const [cur, setCur] = useState<Customer | null>(null), [edit, setEdit] = useState<{ c: Customer; isNew: boolean } | null>(null), [formErr, setFormErr] = useState('')
   const [dupOf, setDupOf] = useState<Customer | null>(null), [merge, setMerge] = useState<string | null>(null), [mergeTo, setMergeTo] = useState('')
@@ -80,7 +80,7 @@ export default function Customers({ role, openId, onOpen }: { role: 'owner' | 's
           {role === 'owner' && <button className="rounded-lg border px-3 py-1.5 text-sm" onClick={() => { setMerge(cur.id); setMergeTo('') }}>Merge duplicate</button>}</div>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 bg-white rounded-xl border border-slate-200 p-3">
           {info.map(([k, v]) => <div key={k}><div className="text-xs text-slate-500">{k}</div><div className="text-sm whitespace-pre-line">{v || '—'}</div></div>)}</div>
-        <History customerId={cur.id} />
+        <History customerId={cur.id} onOpenRental={onOpenRental} />
         {merge && (
           <div className="fixed inset-0 bg-black/40 p-4 z-30 overflow-auto"><div className="bg-white rounded-2xl p-5 max-w-md mx-auto space-y-3">
             <h3 className="font-bold">Merge “{cur.name}” into…</h3>

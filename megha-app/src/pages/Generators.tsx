@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { sb } from '../supabase'
+import { sb, dmy } from '../supabase'
+import ReturnModal from '../components/ReturnModal'
+import { daysBetween, today } from '../lib/rentals'
 
 export const STATUSES = ['Available in Warehouse', 'Reserved', 'In Transit', 'With Customer', 'Under Maintenance']
 export type Gen = { mg_no: string; kva: number; brand: string | null; model: string | null; engine: string | null; gen_type: 'Silent' | 'Open Type'; location: string; status: string; remarks: string | null }
@@ -7,7 +9,34 @@ const COLOR: Record<string, string> = { 'Available in Warehouse': 'text-green-70
 const inp = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm'
 const blank = (n: string): Gen => ({ mg_no: n, kva: 0, brand: '', model: '', engine: '', gen_type: 'Silent', location: 'Warehouse', status: 'Available in Warehouse', remarks: '' })
 
-export default function Generators({ initialQ = '' }: { initialQ?: string }) {
+type HRow = { returned_on: string | null; rentals: { id: string; rental_no: string; dispatch_date: string; site: string; customers: { id: string; name: string; mobile: string } } }
+function GenDetail({ mg, onBack, onRental, onCustomer }: { mg: string; onBack: () => void; onRental: (id: string) => void; onCustomer: (id: string) => void }) {
+  const [g, setG] = useState<Gen | null>(null), [h, setH] = useState<HRow[]>([]), [ret, setRet] = useState(false)
+  const load = () => {
+    sb.from('generators').select('*').eq('mg_no', mg).single().then(({ data }) => setG(data as Gen))
+    sb.from('rental_items').select('returned_on, rentals(id, rental_no, dispatch_date, site, customers(id, name, mobile))').eq('mg_no', mg)
+      .then(({ data }) => setH(((data as unknown as HRow[]) ?? []).sort((a, b) => b.rentals.dispatch_date.localeCompare(a.rentals.dispatch_date))))
+  }
+  useEffect(load, [mg])
+  if (!g) return <p className="text-slate-500">Loading…</p>
+  const info: [string, string | null][] = [['Current location', g.location], ['Brand / model', [g.brand, g.model].filter(Boolean).join(' ')], ['Engine', g.engine], ['Type', g.gen_type], ['Remarks', g.remarks]]
+  return (
+    <div>
+      <button className="text-sm text-blue-700 underline mb-2" onClick={onBack}>← All generators</button>
+      <div className="flex flex-wrap items-center gap-3 mb-3"><h2 className="text-xl font-bold">{g.mg_no} · {g.kva} kVA</h2><span className={COLOR[g.status] ?? ''}>{g.status}</span>
+        {g.status === 'With Customer' && <button className="rounded-lg bg-orange-700 text-white px-3 py-1.5 text-sm font-semibold" onClick={() => setRet(true)}>Return</button>}</div>
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3 bg-white rounded-xl border border-slate-200 p-3">{info.map(([k, v]) => <div key={k}><div className="text-xs text-slate-500">{k}</div><div className="text-sm">{v || '—'}</div></div>)}</div>
+      <h3 className="font-bold mt-4 mb-2">Rental History</h3>
+      <div className="overflow-x-auto bg-white rounded-xl border border-slate-200"><table className="w-full text-sm whitespace-nowrap"><thead className="text-left text-slate-500"><tr>{['Rental', 'Customer', 'Mobile', 'Dispatch', 'Return', 'Days', 'Site'].map(x => <th key={x} className="px-3 py-2 font-medium">{x}</th>)}</tr></thead>
+        <tbody>{h.map(x => <tr key={x.rentals.id} className="border-t border-slate-100"><td className="px-3 py-2"><button className="text-blue-700 underline" onClick={() => onRental(x.rentals.id)}>{x.rentals.rental_no}</button></td>
+          <td className="px-3 py-2"><button className="text-blue-700 underline" onClick={() => onCustomer(x.rentals.customers.id)}>{x.rentals.customers.name}</button></td><td className="px-3 py-2">{x.rentals.customers.mobile}</td>
+          <td className="px-3 py-2">{dmy(x.rentals.dispatch_date)}</td><td className="px-3 py-2">{x.returned_on ? dmy(x.returned_on) : 'With customer'}</td><td className="px-3 py-2">{daysBetween(x.returned_on ?? today(), x.rentals.dispatch_date)}</td><td className="px-3 py-2">{x.rentals.site}</td></tr>)}</tbody></table>
+        {!h.length && <p className="p-3 text-sm text-slate-500">This generator has not been rented yet.</p>}</div>
+      {ret && <ReturnModal mg={g.mg_no} onClose={() => setRet(false)} onDone={() => { setRet(false); load() }} />}
+    </div>)
+}
+
+export default function Generators({ initialQ = '', openId = null, onOpen = () => {}, onRental = () => {}, onCustomer = () => {} }: { initialQ?: string; openId?: string | null; onOpen?: (id: string | null) => void; onRental?: (id: string) => void; onCustomer?: (id: string) => void }) {
   const [rows, setRows] = useState<Gen[]>([]), [err, setErr] = useState('')
   const [q, setQ] = useState(initialQ), [kva, setKva] = useState(''), [loc, setLoc] = useState(''), [st, setSt] = useState('')
   const [edit, setEdit] = useState<{ g: Gen; isNew: boolean } | null>(null), [formErr, setFormErr] = useState('')
@@ -27,6 +56,7 @@ export default function Generators({ initialQ = '' }: { initialQ?: string }) {
     setEdit(null); load()
   }
   const set = (k: keyof Gen, v: string) => setEdit(s => s && { ...s, g: { ...s.g, [k]: v } })
+  if (openId) return <GenDetail mg={openId} onBack={() => { onOpen(null); load() }} onRental={onRental} onCustomer={onCustomer} />
   return (
     <div>
       <h2 className="text-xl font-bold mb-3">Generators</h2>
@@ -42,7 +72,7 @@ export default function Generators({ initialQ = '' }: { initialQ?: string }) {
         <table className="w-full text-sm"><thead className="text-left text-slate-500"><tr>{['MG No.', 'kVA', 'Brand / Model', 'Type', 'Location', 'Status', 'Remarks', ''].map(h => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr></thead>
           <tbody>{shown.map(r => (
             <tr key={r.mg_no} className="border-t border-slate-100">
-              <td className="px-3 py-2 font-semibold">{r.mg_no}</td><td className="px-3 py-2">{r.kva}</td><td className="px-3 py-2">{[r.brand, r.model].filter(Boolean).join(' ')}</td>
+              <td className="px-3 py-2"><button className="text-blue-700 underline font-semibold" onClick={() => onOpen(r.mg_no)}>{r.mg_no}</button></td><td className="px-3 py-2">{r.kva}</td><td className="px-3 py-2">{[r.brand, r.model].filter(Boolean).join(' ')}</td>
               <td className="px-3 py-2">{r.gen_type}</td><td className="px-3 py-2">{r.location}</td><td className={`px-3 py-2 ${COLOR[r.status] ?? ''}`}>{r.status}</td>
               <td className="px-3 py-2">{r.remarks}</td><td className="px-3 py-2"><button className="text-blue-700 underline" onClick={() => { setFormErr(''); setEdit({ g: r, isNew: false }) }}>Edit</button></td>
             </tr>))}</tbody></table>

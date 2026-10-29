@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { sb } from '../supabase'
-export type Hit = { kind: 'customer' | 'generator'; id: string; label: string; sub: string }
+export type Hit = { kind: 'customer' | 'generator' | 'rental'; id: string; label: string; sub: string }
 export default function GlobalSearch({ onPick }: { onPick: (h: Hit) => void }) {
   const [q, setQ] = useState(''), [hits, setHits] = useState<Hit[]>([])
   useEffect(() => {
@@ -9,10 +9,12 @@ export default function GlobalSearch({ onPick }: { onPick: (h: Hit) => void }) {
     const h = setTimeout(async () => {
       const dg = t.replace(/\D/g, '')
       const cf = dg.length >= 4 ? `mobile_key.ilike.%${dg}%,name.ilike.%${t}%` : `name.ilike.%${t}%`
-      const [c, g] = await Promise.all([
+      const [c, g, rn] = await Promise.all([
         sb.from('customers').select('id,name,mobile').is('merged_into', null).or(cf).limit(6),
-        sb.from('generators').select('mg_no,kva,status').ilike('mg_no', `%${t}%`).limit(4)])
+        sb.from('generators').select('mg_no,kva,status').ilike('mg_no', `%${t}%`).limit(4),
+        sb.from('rentals').select('id,rental_no,customers(name)').ilike('rental_no', `%${t}%`).limit(4)])
       setHits([
+        ...((rn.data as unknown as { id: string; rental_no: string; customers: { name: string } }[]) ?? []).map(x => ({ kind: 'rental' as const, id: x.id, label: x.rental_no, sub: x.customers.name })),
         ...(c.data ?? []).map(x => ({ kind: 'customer' as const, id: x.id, label: x.name, sub: x.mobile })),
         ...(g.data ?? []).map(x => ({ kind: 'generator' as const, id: x.mg_no, label: x.mg_no, sub: `${x.kva} kVA · ${x.status}` }))])
     }, 250)
@@ -25,7 +27,7 @@ export default function GlobalSearch({ onPick }: { onPick: (h: Hit) => void }) {
         <ul className="absolute z-20 mt-1 w-full bg-white rounded-lg border border-slate-200 shadow max-h-80 overflow-auto">
           {hits.map(h => (
             <li key={h.kind + h.id}><button className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50" onClick={() => { setQ(''); setHits([]); onPick(h) }}>
-              <span className="text-xs text-slate-400 mr-2">{h.kind === 'customer' ? 'Customer' : 'Generator'}</span><b>{h.label}</b> <span className="text-slate-500">{h.sub}</span></button></li>))}
+              <span className="text-xs text-slate-400 mr-2">{h.kind === 'customer' ? 'Customer' : h.kind === 'rental' ? 'Rental' : 'Generator'}</span><b>{h.label}</b> <span className="text-slate-500">{h.sub}</span></button></li>))}
         </ul>)}
     </div>)
 }

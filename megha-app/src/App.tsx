@@ -4,10 +4,11 @@ import { sb } from './supabase'
 import Dashboard from './pages/Dashboard'
 import Generators from './pages/Generators'
 import Customers from './pages/Customers'
+import Rentals from './pages/Rentals'
 import GlobalSearch from './components/GlobalSearch'
 
 type Profile = { name: string; role: 'owner' | 'staff'; can_reports: boolean; active: boolean }
-const PAGES = { dashboard: 'Dashboard', generators: 'Generators', customers: 'Customers' } as const
+const PAGES = { dashboard: 'Dashboard', generators: 'Generators', customers: 'Customers', rentals: 'Rentals' } as const
 type Page = keyof typeof PAGES
 const inp = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm'
 
@@ -33,7 +34,7 @@ function Login() {
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null), [ready, setReady] = useState(false)
-  const [profile, setProfile] = useState<Profile | null>(null), [page, setPage] = useState<Page>('dashboard'), [custId, setCustId] = useState<string | null>(null), [genQ, setGenQ] = useState('')
+  const [profile, setProfile] = useState<Profile | null>(null), [page, setPage] = useState<Page>('dashboard'), [custId, setCustId] = useState<string | null>(null), [genId, setGenId] = useState<string | null>(null), [rentalId, setRentalId] = useState<string | null>(null)
   useEffect(() => {
     sb.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true) })
     const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s))
@@ -43,6 +44,7 @@ export default function App() {
     setProfile(null)
     if (session) sb.from('profiles').select('name,role,can_reports,active').eq('id', session.user.id).maybeSingle().then(({ data }) => setProfile(data as Profile | null))
   }, [session])
+  const nav = (p: Page, o: { c?: string; g?: string; r?: string } = {}) => { setPage(p); setCustId(o.c ?? null); setGenId(o.g ?? null); setRentalId(o.r ?? null) }
   if (!ready) return <p className="p-6 text-slate-500">Loading…</p>
   if (!session) return <Login />
   if (!profile) return <p className="p-6 text-slate-500">Loading your account… <button className="underline" onClick={() => sb.auth.signOut()}>Log out</button></p>
@@ -52,13 +54,17 @@ export default function App() {
       <nav className="md:w-52 bg-white md:border-r border-b border-slate-200 p-3 flex md:block flex-wrap gap-1">
         <h1 className="w-full font-bold text-orange-700 px-2 mb-1 md:mb-4">Megha Generators</h1>
         {(Object.keys(PAGES) as Page[]).map(p => (
-          <button key={p} onClick={() => { setPage(p); setCustId(null); setGenQ('') }} className={`md:block md:w-full text-left px-3 py-2 rounded-lg text-sm ${page === p ? 'bg-slate-100 font-semibold' : 'hover:bg-slate-50'}`}>{PAGES[p]}</button>
+          <button key={p} onClick={() => nav(p)} className={`md:block md:w-full text-left px-3 py-2 rounded-lg text-sm ${page === p ? 'bg-slate-100 font-semibold' : 'hover:bg-slate-50'}`}>{PAGES[p]}</button>
         ))}
         <button onClick={() => sb.auth.signOut()} className="md:block md:w-full text-left px-3 py-2 rounded-lg text-sm text-slate-500 hover:bg-slate-50">Logout ({profile.name})</button>
       </nav>
       <main className="flex-1 min-w-0 p-4">
-        <GlobalSearch onPick={h => { if (h.kind === 'customer') { setCustId(h.id); setPage('customers') } else { setGenQ(h.id); setPage('generators') } }} />
-        {page === 'dashboard' ? <Dashboard /> : page === 'generators' ? <Generators key={genQ} initialQ={genQ} /> : <Customers role={profile.role} openId={custId} onOpen={setCustId} />}</main>
+        <GlobalSearch onPick={h => h.kind === 'customer' ? nav('customers', { c: h.id }) : h.kind === 'generator' ? nav('generators', { g: h.id }) : nav('rentals', { r: h.id })} />
+        {page === 'dashboard' ? <Dashboard onCustomer={c => nav('customers', { c })} onGen={g => nav('generators', { g })} onRental={r => nav('rentals', { r })} />
+          : page === 'generators' ? <Generators openId={genId} onOpen={setGenId} onRental={r => nav('rentals', { r })} onCustomer={c => nav('customers', { c })} />
+          : page === 'customers' ? <Customers role={profile.role} openId={custId} onOpen={setCustId} onOpenRental={r => nav('rentals', { r })} />
+          : <Rentals openId={rentalId} onOpen={setRentalId} onCustomer={c => nav('customers', { c })} onGen={g => nav('generators', { g })} />}
+      </main>
     </div>
   )
 }

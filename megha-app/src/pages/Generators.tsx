@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { StatusBadge, PageHeading, useToast, ConfirmDialog } from '../components/ui'
 import { sb, dmy } from '../supabase'
 import ReturnModal from '../components/ReturnModal'
+import AmcList from '../components/AmcList'
 import { daysBetween, today } from '../lib/rentals'
 
 export const STATUSES = ['Available in Warehouse', 'Reserved', 'In Transit', 'With Customer', 'Under Maintenance']
@@ -11,7 +12,7 @@ const inp = 'w-full field'
 const blank = (n: string): Gen => ({ mg_no: n, kva: 0, brand: '', model: '', engine: '', gen_type: 'Silent', location: 'Warehouse', status: 'Available in Warehouse', remarks: '' })
 
 type HRow = { returned_on: string | null; rentals: { id: string; rental_no: string; dispatch_date: string; site: string; customers: { id: string; name: string; mobile: string } } }
-function GenDetail({ mg, onBack, onRental, onCustomer }: { mg: string; onBack: () => void; onRental: (id: string) => void; onCustomer: (id: string) => void }) {
+function GenDetail({ mg, onBack, onRental, onCustomer, onAmc }: { mg: string; onBack: () => void; onRental: (id: string) => void; onCustomer: (id: string) => void; onAmc: (id: string) => void }) {
   const [g, setG] = useState<Gen | null>(null), [h, setH] = useState<HRow[]>([]), [ret, setRet] = useState(false)
   const load = () => {
     sb.from('generators').select('*').eq('mg_no', mg).single().then(({ data }) => setG(data as Gen))
@@ -33,11 +34,12 @@ function GenDetail({ mg, onBack, onRental, onCustomer }: { mg: string; onBack: (
           <td className="px-3 py-2"><button className="link" onClick={() => onCustomer(x.rentals.customers.id)}>{x.rentals.customers.name}</button></td><td className="px-3 py-2">{x.rentals.customers.mobile}</td>
           <td className="px-3 py-2">{dmy(x.rentals.dispatch_date)}</td><td className="px-3 py-2">{x.returned_on ? dmy(x.returned_on) : 'With customer'}</td><td className="px-3 py-2">{daysBetween(x.returned_on ?? today(), x.rentals.dispatch_date)}</td><td className="px-3 py-2">{x.rentals.site}</td></tr>)}</tbody></table>
         {!h.length && <p className="p-3 text-sm text-muted">This generator has not been rented yet.</p>}</div>
+      <AmcList mgNo={g.mg_no} onOpen={onAmc} />
       {ret && <ReturnModal mg={g.mg_no} onClose={() => setRet(false)} onDone={() => { setRet(false); load() }} />}
     </div>)
 }
 
-export default function Generators({ initialQ = '', openId = null, onOpen = () => {}, onRental = () => {}, onCustomer = () => {} }: { initialQ?: string; openId?: string | null; onOpen?: (id: string | null) => void; onRental?: (id: string) => void; onCustomer?: (id: string) => void }) {
+export default function Generators({ initialQ = '', openId = null, onOpen = () => {}, onRental = () => {}, onCustomer = () => {}, onAmc = () => {} }: { initialQ?: string; openId?: string | null; onOpen?: (id: string | null) => void; onRental?: (id: string) => void; onCustomer?: (id: string) => void; onAmc?: (id: string) => void }) {
   const toast = useToast()
   const [rows, setRows] = useState<Gen[]>([]), [err, setErr] = useState('')
   const [q, setQ] = useState(initialQ), [kva, setKva] = useState(''), [loc, setLoc] = useState(''), [st, setSt] = useState('')
@@ -58,7 +60,7 @@ export default function Generators({ initialQ = '', openId = null, onOpen = () =
     setEdit(null); load(); toast.ok(edit.isNew ? 'Generator added' : 'Generator updated')
   }
   const set = (k: keyof Gen, v: string) => setEdit(s => s && { ...s, g: { ...s.g, [k]: v } })
-  if (openId) return <GenDetail mg={openId} onBack={() => { onOpen(null); load() }} onRental={onRental} onCustomer={onCustomer} />
+  if (openId) return <GenDetail mg={openId} onBack={() => { onOpen(null); load() }} onRental={onRental} onCustomer={onCustomer} onAmc={onAmc} />
   return (
     <div>
       <PageHeading title="Generators" subtitle="Inventory, location and status of every generator" />

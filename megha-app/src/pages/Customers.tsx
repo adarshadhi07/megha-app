@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { StatusBadge, PageHeading, useToast, ConfirmDialog } from '../components/ui'
 import { sb } from '../supabase'
 import History from '../components/History'
+import AmcList from '../components/AmcList'
 
 export type Customer = { id: string; name: string; contact_person: string | null; mobile: string; alt_mobile: string | null; email: string | null; billing_address: string | null; site_address: string | null; gst: string | null; remarks: string | null }
 const inp = 'w-full field'
@@ -9,7 +10,7 @@ const digits = (s: string) => s.replace(/\D/g, '')
 const blank: Customer = { id: '', name: '', contact_person: '', mobile: '', alt_mobile: '', email: '', billing_address: '', site_address: '', gst: '', remarks: '' }
 type Row = Customer & { rental_items?: never }
 
-export default function Customers({ role, openId, onOpen, onOpenRental }: { role: 'owner' | 'staff'; openId: string | null; onOpen: (id: string | null) => void; onOpenRental: (id: string) => void }) {
+export default function Customers({ role, openId, onOpen, onOpenRental, onOpenAmc }: { role: 'owner' | 'staff'; openId: string | null; onOpen: (id: string | null) => void; onOpenRental: (id: string) => void; onOpenAmc: (id: string) => void }) {
   const toast = useToast()
   const [rows, setRows] = useState<Row[]>([]), [counts, setCounts] = useState<Record<string, [number, number]>>({}), [q, setQ] = useState(''), [err, setErr] = useState('')
   const [cur, setCur] = useState<Customer | null>(null), [edit, setEdit] = useState<{ c: Customer; isNew: boolean } | null>(null), [formErr, setFormErr] = useState('')
@@ -83,6 +84,7 @@ export default function Customers({ role, openId, onOpen, onOpenRental }: { role
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3 panel p-3">
           {info.map(([k, v]) => <div key={k}><div className="flabel">{k}</div><div className="text-sm whitespace-pre-line">{v || '—'}</div></div>)}</div>
         <History customerId={cur.id} onOpenRental={onOpenRental} />
+        <AmcList customerId={cur.id} onOpen={onOpenAmc} />
         {merge && (
           <div className="fixed inset-0 modal-back p-4 z-30 overflow-auto"><div className="modal-box p-5 max-w-md mx-auto space-y-3">
             <h3 className="font-bold">Merge “{cur.name}” into…</h3>

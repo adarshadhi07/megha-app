@@ -1,4 +1,4 @@
-# Megha Generators: Stages 1-3 (login, dashboard, generators, customers, rentals)
+# Megha Generators: Stages 1-4 (login, dashboard, generators, customers, rentals, AMC)
 
 ## Before you start
 1. In Supabase **SQL Editor**, run `../megha-supabase/schema.sql` (once).
@@ -22,3 +22,6 @@ Before using the new screens, run `megha-supabase/stage3.sql` once in the Supaba
 - Colours, fonts and component styles live in `src/index.css` (tokens under `@theme`, classes `.panel`, `.btn`, `.badge`, `.field`, `.flabel`, `.link`).
 - Shared components live in `src/components/`: `Layout.tsx` (header + sidebar), `ui.tsx` (PageHeading, MetricCard, StatusBadge, DataTable, EmptyState, Spinner, Field, ConfirmDialog, toasts), `Modal.tsx`.
 - To add a page (AMC, Reports): create it with those components, then switch `soon: true` off in the `NAV` list in `src/App.tsx` and render it there.
+
+## Stage 4 (AMC)
+Before using the AMC screens, run `megha-supabase/stage4.sql` once in the Supabase SQL Editor (after `schema.sql` and `stage3.sql`).

@@ -22,12 +22,12 @@ export default function GlobalSearch({ onPick }: { onPick: (h: Hit) => void }) {
   }, [q])
   return (
     <div className="relative mb-4 max-w-xl">
-      <input className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="Search mobile number, customer name or MG No." value={q} onChange={e => setQ(e.target.value)} />
+      <input className="w-full field" placeholder="Search mobile number, customer name or MG No." value={q} onChange={e => setQ(e.target.value)} />
       {hits.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full bg-white rounded-lg border border-slate-200 shadow max-h-80 overflow-auto">
+        <ul className="absolute z-20 mt-1 w-full bg-card rounded-lg border border-line shadow max-h-80 overflow-auto">
           {hits.map(h => (
-            <li key={h.kind + h.id}><button className="w-full text-left px-3 py-2 text-sm hover:bg-slate-50" onClick={() => { setQ(''); setHits([]); onPick(h) }}>
-              <span className="text-xs text-slate-400 mr-2">{h.kind === 'customer' ? 'Customer' : h.kind === 'rental' ? 'Rental' : 'Generator'}</span><b>{h.label}</b> <span className="text-slate-500">{h.sub}</span></button></li>))}
+            <li key={h.kind + h.id}><button className="w-full text-left px-3 py-2 text-sm hover:bg-card/5" onClick={() => { setQ(''); setHits([]); onPick(h) }}>
+              <span className="text-xs text-muted mr-2">{h.kind === 'customer' ? 'Customer' : h.kind === 'rental' ? 'Rental' : 'Generator'}</span><b>{h.label}</b> <span className="text-muted">{h.sub}</span></button></li>))}
         </ul>)}
     </div>)
 }

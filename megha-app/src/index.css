@@ -1,1 +1,48 @@
 @import "tailwindcss";
+/* Megha Generators design system. Change colours here and every page follows. */
+@theme {
+  --color-bg: #05191a; --color-side: #071f20; --color-card: #0b2b2c; --color-card2: #0e3435; --color-line: #17403f;
+  --color-cyan: #14e8d6; --color-text: #dff0ee; --color-muted: #7da3a0;
+  --color-ok: #2ee6b6; --color-warn: #f4b942; --color-danger: #ff5d7a; --color-info: #5ac8fa;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@layer base {
+  html, body { background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); }
+  input, select, textarea { background: #061f20; border: 1px solid var(--color-line); color: var(--color-text); border-radius: 8px; }
+  input::placeholder, textarea::placeholder { color: #4f7370; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--color-cyan); box-shadow: 0 0 0 2px #14e8d633; }
+  input:disabled, select:disabled { opacity: .55; }
+  input[type=checkbox] { accent-color: var(--color-cyan); }
+  input[type=date], select { color-scheme: dark; } option { background: #061f20; }
+  table { border-collapse: collapse; width: 100%; }
+  ::-webkit-scrollbar { height: 8px; width: 8px; } ::-webkit-scrollbar-thumb { background: #1d5250; border-radius: 4px; }
+}
+@layer components {
+  .panel { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 10px; }
+  .panel table thead th { background: #082223; color: var(--color-muted); font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .panel table tbody td { border-top: 1px solid var(--color-line); font-size: .8125rem; }
+  .panel table tbody tr:nth-child(even) { background: rgba(255,255,255,.025); }
+  .panel table tbody tr:hover { background: rgba(20,232,214,.06); }
+  .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: 8px; padding: .5rem .9rem; font-size: .8125rem; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: background .15s, border-color .15s; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--color-cyan); color: #032321; border-color: var(--color-cyan); }
+  .btn-primary:hover:not(:disabled) { background: #4af2e4; }
+  .btn-secondary { background: #0b3a3a; color: var(--color-cyan); border-color: #1a5f5c; }
+  .btn-secondary:hover:not(:disabled) { background: #0e4a49; border-color: var(--color-cyan); }
+  .btn-sm { padding: .3rem .65rem; font-size: .75rem; }
+  .link { color: var(--color-cyan); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .link:hover { color: #7ff5ea; }
+  .field { width: 100%; padding: .5rem .75rem; font-size: .875rem; }
+  .flabel { display: block; font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted); }
+  .flabel > input, .flabel > select, .flabel > textarea { margin-top: .25rem; display: block; text-transform: none; letter-spacing: normal; color: var(--color-text); }
+  .modal-back { position: fixed; inset: 0; background: rgba(1,10,10,.78); backdrop-filter: blur(2px); }
+  .modal-box { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 14px; }
+  .badge { display: inline-block; padding: .1rem .5rem; border: 1px solid; border-radius: 4px; font-family: var(--font-mono); font-size: .6875rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+  .badge-ok { color: var(--color-ok); background: #0a3a33; border-color: #12685b; }
+  .badge-warn { color: var(--color-warn); background: #3a2f0d; border-color: #7a6118; }
+  .badge-danger { color: var(--color-danger); background: #3b1220; border-color: #7a2238; }
+  .badge-info { color: var(--color-info); background: #0b2f44; border-color: #1a5f84; }
+  .badge-neutral { color: var(--color-muted); background: #0b2a2b; border-color: var(--color-line); }
+  .mono { font-family: var(--font-mono); }
+}

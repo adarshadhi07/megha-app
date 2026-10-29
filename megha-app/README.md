@@ -1,4 +1,4 @@
-# Megha Generators: Stage 1 (login, dashboard, generators)
+# Megha Generators: Stages 1-3 (login, dashboard, generators, customers, rentals)
 
 ## Before you start
 1. In Supabase **SQL Editor**, run `../megha-supabase/schema.sql` (once).
@@ -14,3 +14,11 @@ Install Node.js 20+, then in this folder: `npm install` and `npm run dev`. Open 
 4. Click **Deploy**. Open the web address on your office computer and your phone, and log in.
 
 The anon key is meant to be public. Never put the `service_role` key or the database password in this project.
+
+## Stage 3 (rentals, dispatch, returns, payments)
+Before using the new screens, run `megha-supabase/stage3.sql` once in the Supabase SQL Editor (after `schema.sql`).
+
+## Design system (dark teal theme)
+- Colours, fonts and component styles live in `src/index.css` (tokens under `@theme`, classes `.panel`, `.btn`, `.badge`, `.field`, `.flabel`, `.link`).
+- Shared components live in `src/components/`: `Layout.tsx` (header + sidebar), `ui.tsx` (PageHeading, MetricCard, StatusBadge, DataTable, EmptyState, Spinner, Field, ConfirmDialog, toasts), `Modal.tsx`.
+- To add a page (AMC, Reports): create it with those components, then switch `soon: true` off in the `NAV` list in `src/App.tsx` and render it there.

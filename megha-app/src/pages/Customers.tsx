@@ -98,8 +98,8 @@ export default function Customers({ role, openId, onOpen, onOpenRental, onOpenAm
   return (
     <div>
       <PageHeading title="Customers" subtitle="One record per mobile number, with complete rental history" />
-      <div className="flex flex-wrap gap-2 mb-3">
-        <input className={inp + ' !w-64'} placeholder="Search name or mobile number" value={q} onChange={e => setQ(e.target.value)} />
+      <div className="filters flex flex-wrap gap-2 mb-3">
+        <input className={inp + ' sm:w-64'} placeholder="Search name or mobile number" value={q} onChange={e => setQ(e.target.value)} />
         <button className="btn btn-primary" onClick={() => { setFormErr(''); setDupOf(null); setEdit({ c: { ...blank, mobile: qd.length >= 10 ? q : '' }, isNew: true }) }}>+ Add Customer</button></div>
       {err && <p className="text-danger text-sm">{err}</p>}
       <div className="panel overflow-x-auto"><table className="w-full text-sm">

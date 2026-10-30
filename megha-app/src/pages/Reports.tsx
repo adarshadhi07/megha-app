@@ -50,21 +50,21 @@ export default function Reports() {
   return (
     <div className="print-area">
       <div className="no-print"><PageHeading title="Reports" subtitle="Live from your saved records. Filter, sort, export or print." /></div>
-      <div className="no-print flex flex-wrap gap-2 mb-3">{DEFS.map(d => <button key={d.id} className={`btn btn-sm ${d.id === id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => pick(d.id)}>{d.title}</button>)}</div>
+      <div className="no-print flex gap-2 mb-3 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">{DEFS.map(d => <button key={d.id} className={`btn btn-sm shrink-0 whitespace-nowrap ${d.id === id ? 'btn-primary' : 'btn-secondary'}`} onClick={() => pick(d.id)}>{d.title}</button>)}</div>
       <h3 className="font-bold text-lg">{def.title}</h3><p className="text-sm text-muted mb-3">{def.desc}</p>
       <div className="print-only mb-3 text-sm">Megha Generators · {filt || 'All records'} · Generated {dmy(today())}</div>
-      <div className="no-print flex flex-wrap items-end gap-2 mb-3">
+      <div className="no-print filters flex flex-wrap items-end gap-2 mb-3">
         {(def.dateKey || def.needsRange) && <>
-          <label className="flabel">From<input className={inp + ' !w-40'} type="date" value={range.from} onChange={e => setRange(r => ({ ...r, from: e.target.value }))} /></label>
-          <label className="flabel">To<input className={inp + ' !w-40'} type="date" value={range.to} onChange={e => setRange(r => ({ ...r, to: e.target.value }))} /></label></>}
-        <label className="flabel">Search<input className={inp + ' !w-64'} placeholder="Customer, mobile number, MG No.…" value={q} onChange={e => setQ(e.target.value)} /></label>
-        {hasKva && <label className="flabel">Capacity<select className={inp + ' !w-32'} value={kva} onChange={e => setKva(e.target.value)}><option value="">All kVA</option>{kvas.map(k => <option key={String(k)}>{String(k)}</option>)}</select></label>}
-        {stKey && <label className="flabel">Status<select className={inp + ' !w-44'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{stats.map(s => <option key={s}>{s}</option>)}</select></label>}
+          <label className="flabel">From<input className={inp + ' sm:w-40'} type="date" value={range.from} onChange={e => setRange(r => ({ ...r, from: e.target.value }))} /></label>
+          <label className="flabel">To<input className={inp + ' sm:w-40'} type="date" value={range.to} onChange={e => setRange(r => ({ ...r, to: e.target.value }))} /></label></>}
+        <label className="flabel max-sm:basis-full">Search<input className={inp + ' sm:w-64'} placeholder="Customer, mobile number, MG No.…" value={q} onChange={e => setQ(e.target.value)} /></label>
+        {hasKva && <label className="flabel">Capacity<select className={inp + ' sm:w-32'} value={kva} onChange={e => setKva(e.target.value)}><option value="">All kVA</option>{kvas.map(k => <option key={String(k)}>{String(k)}</option>)}</select></label>}
+        {stKey && <label className="flabel">Status<select className={inp + ' sm:w-44'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{stats.map(s => <option key={s}>{s}</option>)}</select></label>}
         {(range.from || range.to || q || kva || st) && !def.needsRange && <button className="btn btn-secondary btn-sm" onClick={() => { setRange({ from: '', to: '' }); setQ(''); setKva(''); setSt('') }}>Clear filters</button>}
-        <div className="ml-auto flex gap-2">
-          <button className="btn btn-primary" disabled={!shown.length} onClick={() => run(async () => { await exportExcel(name, def.cols, shown); toast.ok('Excel file downloaded') })}>Export Excel</button>
-          <button className="btn btn-secondary" disabled={!shown.length} onClick={() => run(() => { exportCsv(name, def.cols, shown); toast.ok('CSV file downloaded') })}>Export CSV</button>
-          <button className="btn btn-secondary" onClick={() => window.print()}>Print</button></div>
+        <div className="ml-auto flex w-full flex-wrap gap-2 sm:w-auto">
+          <button className="btn btn-primary flex-1 justify-center whitespace-nowrap sm:flex-none" disabled={!shown.length} onClick={() => run(async () => { await exportExcel(name, def.cols, shown); toast.ok('Excel file downloaded') })}>Export Excel</button>
+          <button className="btn btn-secondary flex-1 justify-center whitespace-nowrap sm:flex-none" disabled={!shown.length} onClick={() => run(() => { exportCsv(name, def.cols, shown); toast.ok('CSV file downloaded') })}>Export CSV</button>
+          <button className="btn btn-secondary flex-1 justify-center whitespace-nowrap sm:flex-none" onClick={() => window.print()}>Print</button></div>
       </div>
       {err && <p className="text-danger text-sm mb-2">{err}</p>}
       {rows === null && !err ? <Spinner text="Loading report…" /> : (

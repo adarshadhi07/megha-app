@@ -24,7 +24,7 @@ export default function Dashboard({ onCustomer, onGen, onRental, onAmc }: { onCu
     <div>
       <PageHeading title="Dashboard" subtitle="Where every generator is and what needs attention today" />
       {err && <p className="text-danger text-sm mb-2">{err}</p>}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
         {CARDS.map(([k, label, tone]) => <MetricCard key={k} label={label} tone={tone} value={d ? d[k] : '…'} />)}
       </div>
       <h3 className="font-bold mt-6 mb-2">Active Rentals</h3>

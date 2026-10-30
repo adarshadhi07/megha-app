@@ -132,9 +132,9 @@ export default function Rentals({ openId, onOpen, onCustomer, onGen }: { openId:
   return (
     <div>
       <PageHeading title="Rentals" subtitle="Dispatch, returns, payments and due dates" />
-      <div className="flex flex-wrap gap-2 mb-3">
-        <input className={inp + ' !w-64'} placeholder="Search rental no., customer, mobile or MG No." value={q} onChange={e => setQ(e.target.value)} />
-        <select className={inp + ' !w-40'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{['Active', 'Due Soon', 'Overdue', 'Completed'].map(s => <option key={s}>{s}</option>)}</select>
+      <div className="filters flex flex-wrap gap-2 mb-3">
+        <input className={inp + ' sm:w-64'} placeholder="Search rental no., customer, mobile or MG No." value={q} onChange={e => setQ(e.target.value)} />
+        <select className={inp + ' sm:w-40'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{['Active', 'Due Soon', 'Overdue', 'Completed'].map(s => <option key={s}>{s}</option>)}</select>
         <button className="btn btn-primary" onClick={() => setShow('new')}>+ New Rental / Dispatch</button>
         <button className="btn btn-secondary" onClick={() => setShow('ret')}>Return Generator</button></div>
       {err && <p className="text-danger text-sm">{err}</p>}

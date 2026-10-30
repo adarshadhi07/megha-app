@@ -125,15 +125,15 @@ export default function AMC({ openId, onOpen, onCustomer, onGen }: { openId: str
     <div>
       <PageHeading title="AMC" subtitle="Maintenance contracts, service visits and renewals" actions={<button className="btn btn-primary" onClick={() => setForm(true)}>+ New AMC</button>} />
       {err && <p className="text-danger text-sm mb-2">{err}</p>}
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 mb-4">
+      <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3 mb-4">
         <MetricCard label="Total AMCs" value={rows.length} /><MetricCard label="Active AMCs" tone="ok" value={rows.filter(a => a.status !== 'Expired').length} />
         <MetricCard label="Renewals due within 30 days" tone="warn" value={rows.filter(a => a.status === 'Renewal Due').length} /><MetricCard label="Expired AMCs" tone="danger" value={rows.filter(a => a.status === 'Expired').length} />
         <MetricCard label="Upcoming service visits" tone="info" value={up.length} />
       </div>
-      <div className="flex flex-wrap gap-2 mb-3">
+      <div className="filters flex flex-wrap gap-2 mb-3">
         {TABS.map(([k, l]) => <button key={k} className={`btn btn-sm ${tab === k ? 'btn-primary' : 'btn-secondary'}`} onClick={() => setTab(k)}>{l}</button>)}
-        <input className={inp + ' !w-64'} placeholder="Search AMC no., customer, mobile or MG No." value={q} onChange={e => setQ(e.target.value)} />
-        {tab === 'register' && <select className={inp + ' !w-40'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{['Active', 'Renewal Due', 'Expired'].map(s => <option key={s}>{s}</option>)}</select>}
+        <input className={inp + ' sm:w-64'} placeholder="Search AMC no., customer, mobile or MG No." value={q} onChange={e => setQ(e.target.value)} />
+        {tab === 'register' && <select className={inp + ' sm:w-40'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{['Active', 'Renewal Due', 'Expired'].map(s => <option key={s}>{s}</option>)}</select>}
       </div>
       {tab === 'register' && <DataTable head={['AMC', 'Customer', 'Contact', 'Site', 'kVA', 'MG No.', 'Start', 'Renewal', 'Visits', 'Done', 'Left', 'Status']} empty={reg.length ? undefined : 'No AMC contracts found.'}>
         {reg.map(a => <tr key={a.id}><td className="px-3 py-2">{T(a)}</td><td className="px-3 py-2">{a.customer_name}</td><td className="px-3 py-2 mono">{a.mobile}</td><td className="px-3 py-2">{a.site}</td><td className="px-3 py-2 mono">{a.kva}</td><td className="px-3 py-2">{a.mg_no}</td>

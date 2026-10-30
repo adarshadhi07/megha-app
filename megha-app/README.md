@@ -29,3 +29,6 @@ Before using the AMC screens, run `megha-supabase/stage4.sql` once in the Supaba
 ## Stage 5 (Reports and exports)
 No database script is needed for Stage 5. After uploading, run `npm install` once if you work locally (a new package, `write-excel-file`, creates the .xlsx files). Vercel installs it automatically.
 Reports are available to the owner and to staff whose `can_reports` flag is true in the `profiles` table.
+
+## Mobile layout
+The sidebar becomes a slide-in menu below 1024px wide (phones and tablets). Its backdrop is a plain dark layer without blur (`.drawer-back` in `src/index.css`), and the menu is drawn above it (`src/components/Layout.tsx`). Do not reuse `.modal-back` for it, because that class blurs everything behind it.

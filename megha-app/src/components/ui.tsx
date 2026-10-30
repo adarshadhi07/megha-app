@@ -19,7 +19,7 @@ export function MetricCard({ label, value, tone = 'default', hint }: { label: st
   return (
     <div className="panel p-4">
       <div className="flabel">{label}</div>
-      <div className={`mono text-3xl font-semibold mt-2 ${VAL[tone]}`}>{value}</div>
+      <div className={`mono text-2xl sm:text-3xl font-semibold mt-2 ${VAL[tone]}`}>{value}</div>
       {hint && <div className="text-xs text-muted mt-1">{hint}</div>}
     </div>)
 }
@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ ok: m => push('ok', m), err: m => push('err', m) }}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm">{ts.map(t => (
+      <div className="fixed bottom-4 left-4 right-4 z-50 space-y-2 sm:left-auto sm:max-w-sm">{ts.map(t => (
         <div key={t.id} className={`panel px-4 py-3 text-sm border-l-4 ${t.kind === 'ok' ? 'border-l-ok' : 'border-l-danger'}`}>{t.msg}</div>))}</div>
     </Ctx.Provider>)
 }

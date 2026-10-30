@@ -64,11 +64,11 @@ export default function Generators({ initialQ = '', openId = null, onOpen = () =
   return (
     <div>
       <PageHeading title="Generators" subtitle="Inventory, location and status of every generator" />
-      <div className="flex flex-wrap gap-2 mb-3">
-        <input className={inp + ' !w-40'} placeholder="Search MG No." value={q} onChange={e => setQ(e.target.value)} />
-        <select className={inp + ' !w-32'} value={kva} onChange={e => setKva(e.target.value)}><option value="">All kVA</option>{kvas.map(k => <option key={k}>{k}</option>)}</select>
-        <input className={inp + ' !w-36'} placeholder="Location" value={loc} onChange={e => setLoc(e.target.value)} />
-        <select className={inp + ' !w-48'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{STATUSES.map(s => <option key={s}>{s}</option>)}</select>
+      <div className="filters flex flex-wrap gap-2 mb-3">
+        <input className={inp + ' sm:w-40'} placeholder="Search MG No." value={q} onChange={e => setQ(e.target.value)} />
+        <select className={inp + ' sm:w-32'} value={kva} onChange={e => setKva(e.target.value)}><option value="">All kVA</option>{kvas.map(k => <option key={k}>{k}</option>)}</select>
+        <input className={inp + ' sm:w-36'} placeholder="Location" value={loc} onChange={e => setLoc(e.target.value)} />
+        <select className={inp + ' sm:w-48'} value={st} onChange={e => setSt(e.target.value)}><option value="">All status</option>{STATUSES.map(s => <option key={s}>{s}</option>)}</select>
         <button className="btn btn-primary" onClick={() => { setFormErr(''); setEdit({ g: blank(nextNo()), isNew: true }) }}>+ Add Generator</button>
       </div>
       {err && <p className="text-danger text-sm">{err}</p>}
@@ -83,7 +83,7 @@ export default function Generators({ initialQ = '', openId = null, onOpen = () =
         {!shown.length && <p className="p-4 text-sm text-muted">No generators found.</p>}
       </div>
       {edit && (
-        <div className="fixed inset-0 modal-back overflow-auto p-4 z-10">
+        <div className="fixed inset-0 modal-back overflow-auto p-4 z-30">
           <form onSubmit={save} className="modal-box p-5 max-w-xl mx-auto grid sm:grid-cols-2 gap-3">
             <h3 className="sm:col-span-2 font-bold">{edit.isNew ? 'Add Generator' : 'Edit ' + edit.g.mg_no}</h3>
             <label className="flabel">MG No.*<input className={inp} value={edit.g.mg_no} disabled={!edit.isNew} onChange={e => set('mg_no', e.target.value)} required /></label>

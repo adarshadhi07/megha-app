@@ -12,12 +12,22 @@ const Icon = ({ n }: { n: keyof typeof ICONS }) => <svg width="18" height="18" v
 export default function Layout({ nav, active, onNav, title, user, onLogout, children }: { nav: NavItem[]; active: string; onNav: (id: string) => void; title: string; user: { name: string; role: string }; onLogout: () => void; children: ReactNode }) {
   const [open, setOpen] = useState(false), [now, setNow] = useState(new Date())
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t) }, [])
+  // Mobile drawer: Escape closes it, it closes if the window grows to desktop size, and the page behind cannot scroll while it is open.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    const mq = window.matchMedia('(min-width: 1024px)'), onMq = () => { if (mq.matches) setOpen(false) }
+    document.addEventListener('keydown', onKey); mq.addEventListener('change', onMq)
+    const html = document.documentElement.style.overflow, body = document.body.style.overflow
+    document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', onKey); mq.removeEventListener('change', onMq); document.documentElement.style.overflow = html; document.body.style.overflow = body }
+  }, [open])
   const side = (
     <div className="flex flex-col h-full p-3">
       <div className="flabel px-3 py-3">Navigation</div>
       <nav className="space-y-1">{nav.map(n => (
         <button key={n.id} disabled={n.soon} onClick={() => { onNav(n.id); setOpen(false) }}
-          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-colors ${active === n.id ? 'bg-cyan text-[#032321] font-semibold' : n.soon ? 'text-muted/50 cursor-not-allowed' : 'text-text hover:bg-white/5'}`}>
+          className={`w-full flex items-center gap-3 px-3 py-2.5 max-lg:min-h-[44px] rounded-lg text-sm text-left transition-colors ${active === n.id ? 'bg-cyan text-[#032321] font-semibold' : n.soon ? 'text-muted/50 cursor-not-allowed' : 'text-text hover:bg-white/5'}`}>
           <Icon n={n.icon} /><span className="flex-1">{n.label}</span>{n.soon && <span className="mono text-[10px] uppercase tracking-wider">Soon</span>}
         </button>))}</nav>
       <div className="mt-auto border-t border-line pt-3 px-3 space-y-2">
@@ -29,7 +39,7 @@ export default function Layout({ nav, active, onNav, title, user, onLogout, chil
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 h-14 flex items-center gap-3 px-4 bg-side border-b-2 border-[#5b5a1f]">
-        <button className="lg:hidden text-cyan text-xl" onClick={() => setOpen(true)} aria-label="Menu">☰</button>
+        <button className="lg:hidden grid place-items-center h-11 w-11 -ml-2 text-cyan text-2xl" onClick={() => setOpen(true)} aria-label="Menu" aria-expanded={open}>☰</button>
         <div className="flex items-center gap-2"><span className="grid place-items-center h-8 w-8 rounded-lg bg-cyan text-[#032321]"><Icon n="bolt" /></span>
           <div><div className="font-bold leading-4">MEGHA <span className="text-cyan">GENERATORS</span></div><div className="mono text-[10px] tracking-[.18em] text-muted uppercase hidden sm:block">Rental &amp; AMC Management</div></div></div>
         <span className="mono text-xs uppercase tracking-wider text-muted border-l border-line pl-3 ml-1 hidden md:block">{title}</span>
@@ -40,7 +50,12 @@ export default function Layout({ nav, active, onNav, title, user, onLogout, chil
       </header>
       <div className="flex">
         <aside className="hidden lg:block w-60 shrink-0 bg-side border-r border-line sticky top-14 h-[calc(100vh-3.5rem)]">{side}</aside>
-        {open && <div className="lg:hidden fixed inset-0 z-40 flex"><div className="w-64 bg-side border-r border-line h-full">{side}</div><div className="flex-1 modal-back" onClick={() => setOpen(false)} /></div>}
+        {open && (
+          <div className="lg:hidden fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label="Navigation">
+            {/* The backdrop is a plain dark layer (no blur) and sits UNDER the drawer, so the menu stays sharp and tappable. */}
+            <div className="drawer-back absolute inset-0" onClick={() => setOpen(false)} />
+            <aside className="drawer absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-side border-r border-line overflow-y-auto overscroll-contain">{side}</aside>
+          </div>)}
         <main className="flex-1 min-w-0 p-4 md:p-6">{children}</main>
       </div>
     </div>)

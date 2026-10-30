@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 
 const TONE: Record<string, string> = {
-  'Available in Warehouse': 'ok', Active: 'ok', Reserved: 'warn', 'In Transit': 'warn', 'Due Soon': 'warn', 'Renewal Due': 'warn',
+  'Available in Warehouse': 'ok', Active: 'ok', Reserved: 'warn', 'In Transit': 'warn', 'Due Soon': 'warn', 'Due Today': 'warn', 'Renewal Due': 'warn',
   Overdue: 'danger', Expired: 'danger', 'Under Maintenance': 'danger', 'With Customer': 'info', Completed: 'neutral' }
 export function StatusBadge({ s }: { s: string }) { return <span className={`badge badge-${TONE[s] ?? 'neutral'}`}>{s}</span> }
 

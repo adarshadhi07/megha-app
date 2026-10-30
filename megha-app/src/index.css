@@ -46,3 +46,16 @@
   .badge-neutral { color: var(--color-muted); background: #0b2a2b; border-color: var(--color-line); }
   .mono { font-family: var(--font-mono); }
 }
+
+.print-only { display: none; }
+@media print {
+  header, aside, .no-print { display: none !important; }
+  html, body { background: #fff !important; }
+  main { padding: 0 !important; }
+  .print-only { display: block !important; }
+  .print-area, .print-area * { color: #000 !important; background: transparent !important; border-color: #999 !important; box-shadow: none !important; }
+  .print-area th { background: #eee !important; }
+  .print-area .panel { border-radius: 0; overflow: visible !important; }
+  .print-area table { font-size: 10px; } .print-area td, .print-area th { padding: 3px 5px !important; white-space: normal !important; }
+  @page { size: A4 landscape; margin: 10mm; }
+}

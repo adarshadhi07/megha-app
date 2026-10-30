@@ -1,4 +1,4 @@
-# Megha Generators: Stages 1-4 (login, dashboard, generators, customers, rentals, AMC)
+# Megha Generators: Stages 1-5 (login, dashboard, generators, customers, rentals, AMC, reports)
 
 ## Before you start
 1. In Supabase **SQL Editor**, run `../megha-supabase/schema.sql` (once).
@@ -25,3 +25,7 @@ Before using the new screens, run `megha-supabase/stage3.sql` once in the Supaba
 
 ## Stage 4 (AMC)
 Before using the AMC screens, run `megha-supabase/stage4.sql` once in the Supabase SQL Editor (after `schema.sql` and `stage3.sql`).
+
+## Stage 5 (Reports and exports)
+No database script is needed for Stage 5. After uploading, run `npm install` once if you work locally (a new package, `write-excel-file`, creates the .xlsx files). Vercel installs it automatically.
+Reports are available to the owner and to staff whose `can_reports` flag is true in the `profiles` table.

@@ -6,6 +6,7 @@ import Generators from './pages/Generators'
 import Customers from './pages/Customers'
 import Rentals from './pages/Rentals'
 import AMC from './pages/AMC'
+import Reports from './pages/Reports'
 import GlobalSearch from './components/GlobalSearch'
 import Layout, { type NavItem } from './components/Layout'
 import { Spinner, ToastProvider } from './components/ui'
@@ -15,8 +16,8 @@ type Profile = { name: string; role: 'owner' | 'staff'; can_reports: boolean; ac
 const NAV: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: 'grid' }, { id: 'generators', label: 'Generators', icon: 'bolt' },
   { id: 'customers', label: 'Customers', icon: 'users' }, { id: 'rentals', label: 'Rentals', icon: 'truck' },
-  { id: 'amc', label: 'AMC', icon: 'wrench' }, { id: 'reports', label: 'Reports', icon: 'chart', soon: true }]
-type Page = 'dashboard' | 'generators' | 'customers' | 'rentals' | 'amc'
+  { id: 'amc', label: 'AMC', icon: 'wrench' }, { id: 'reports', label: 'Reports', icon: 'chart' }]
+type Page = 'dashboard' | 'generators' | 'customers' | 'rentals' | 'amc' | 'reports'
 
 function Login() {
   const [email, setEmail] = useState(''), [pw, setPw] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
@@ -57,12 +58,13 @@ export default function App() {
   if (!profile.active) return <div className="p-6 text-sm">This login is switched off. Please contact the owner. <button className="link" onClick={() => sb.auth.signOut()}>Log out</button></div>
   return (
     <ToastProvider>
-      <Layout nav={NAV} active={page} onNav={id => nav(id as Page)} title={NAV.find(n => n.id === page)?.label ?? ''} user={profile} onLogout={() => sb.auth.signOut()}>
+      <Layout nav={NAV.filter(n => n.id !== 'reports' || profile.role === 'owner' || profile.can_reports)} active={page} onNav={id => nav(id as Page)} title={NAV.find(n => n.id === page)?.label ?? ''} user={profile} onLogout={() => sb.auth.signOut()}>
         <GlobalSearch onPick={h => h.kind === 'customer' ? nav('customers', { c: h.id }) : h.kind === 'generator' ? nav('generators', { g: h.id }) : h.kind === 'amc' ? nav('amc', { a: h.id }) : nav('rentals', { r: h.id })} />
         {page === 'dashboard' ? <Dashboard onCustomer={c => nav('customers', { c })} onGen={g => nav('generators', { g })} onRental={r => nav('rentals', { r })} onAmc={a => nav('amc', { a })} />
           : page === 'generators' ? <Generators openId={genId} onOpen={setGenId} onRental={r => nav('rentals', { r })} onCustomer={c => nav('customers', { c })} onAmc={a => nav('amc', { a })} />
           : page === 'customers' ? <Customers role={profile.role} openId={custId} onOpen={setCustId} onOpenRental={r => nav('rentals', { r })} onOpenAmc={a => nav('amc', { a })} />
           : page === 'amc' ? <AMC openId={amcId} onOpen={setAmcId} onCustomer={c => nav('customers', { c })} onGen={g => nav('generators', { g })} />
+          : page === 'reports' ? <Reports />
           : <Rentals openId={rentalId} onOpen={setRentalId} onCustomer={c => nav('customers', { c })} onGen={g => nav('generators', { g })} />}
       </Layout>
     </ToastProvider>)

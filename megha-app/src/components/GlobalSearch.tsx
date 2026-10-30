@@ -23,7 +23,7 @@ export default function GlobalSearch({ onPick }: { onPick: (h: Hit) => void }) {
     return () => clearTimeout(h)
   }, [q])
   return (
-    <div className="relative mb-4 max-w-xl">
+    <div className="relative mb-4 max-w-xl no-print">
       <input className="w-full field" placeholder="Search mobile number, customer name or MG No." value={q} onChange={e => setQ(e.target.value)} />
       {hits.length > 0 && (
         <ul className="absolute z-20 mt-1 w-full bg-card rounded-lg border border-line shadow max-h-80 overflow-auto">

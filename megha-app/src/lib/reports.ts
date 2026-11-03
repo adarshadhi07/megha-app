@@ -36,8 +36,8 @@ const itemRows = (rs: any[]): Row[] => rs.flatMap(r => {
 const C = (key: string, label: string, kind: Col['kind'] = 'text', sum = false): Col => ({ key, label, kind, sum })
 export const DEFS: Def[] = [
   { id: 'inventory', title: 'Generator Inventory', desc: 'Where every generator is and its current status.',
-    cols: [C('mg', 'MG No.'), C('kva', 'Capacity (kVA)', 'num'), C('type', 'Type'), C('loc', 'Current Location'), C('status', 'Status', 'status')],
-    load: async () => (await all(() => sb.from('generators').select('*'))).sort((a, b) => byMg(a.mg_no, b.mg_no)).map(g => ({ mg: g.mg_no, kva: g.kva, type: g.gen_type, loc: g.location, status: g.status })) },
+    cols: [C('mg', 'MG No'), C('kva', 'Capacity (KVA)', 'num'), C('brand', 'Brand'), C('model', 'Model'), C('loc', 'Current Location'), C('status', 'Status', 'status')],
+    load: async () => (await all(() => sb.from('generators').select('*'))).sort((a, b) => byMg(a.mg_no, b.mg_no)).map(g => ({ mg: g.mg_no, kva: g.kva, brand: g.brand, model: g.model, loc: g.location, status: g.status })) },
   { id: 'current', title: 'Current Rentals', desc: 'Every generator currently out with a customer. Advance and balance are for the whole rental.',
     cols: [C('customer', 'Customer'), C('mobile', 'Contact'), C('rental', 'Rental'), C('mg', 'MG No.'), C('kva', 'kVA', 'num'), C('site', 'Site'), C('disp', 'Dispatch', 'date'), C('exp', 'Expected Return', 'date'), C('days', 'Days Out', 'num'), C('adv', 'Advance', 'money'), C('bal', 'Outstanding', 'money'), C('status', 'Status', 'status')],
     dateKey: 'disp', load: async () => itemRows(await rentals()).filter(r => r.open) },
